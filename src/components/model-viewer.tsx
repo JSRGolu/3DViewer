@@ -7,6 +7,7 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { UploadCloud } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface ModelViewerProps {
   modelData: string | ArrayBuffer | null;
@@ -52,7 +53,7 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
     if (!mountRef.current) return;
 
     sceneRef.current = new THREE.Scene();
-    sceneRef.current.background = new THREE.Color(0x262A33);
+    sceneRef.current.background = new THREE.Color(0xf0f0f0); // Updated background to match theme
 
     cameraRef.current = new THREE.PerspectiveCamera(
       75,
@@ -80,7 +81,7 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
     controlsRef.current.enableDamping = true;
     controlsRef.current.dampingFactor = 0.05;
     controlsRef.current.screenSpacePanning = true;
-    controlsRef.current.minDistance = 0.01; // Adjusted for closer zoom
+    controlsRef.current.minDistance = 0.01; 
     controlsRef.current.maxDistance = 500;
     controlsRef.current.maxPolarAngle = Math.PI;
 
@@ -183,13 +184,13 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
   }, [modelData, fileName, onLoadComplete, onLoadError, cleanupScene]);
 
   return (
-    <div ref={mountRef} className={`w-full h-full ${className || ''} relative`}>
+    <div ref={mountRef} className={cn('w-full h-full relative', className)}>
       {!modelData && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground bg-background/50 backdrop-blur-sm rounded-lg"
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm rounded-lg"
              aria-label="Model placeholder">
           <UploadCloud className="w-16 h-16 mb-4 text-primary" strokeWidth={1.5}/>
-          <p className="text-lg font-medium">Upload an .OBJ or .FBX model</p>
-          <p className="text-sm">Use controls at the bottom to select a file.</p>
+          <p className="text-lg font-medium text-foreground">Upload an .OBJ or .FBX model</p>
+          <p className="text-sm text-foreground">Use controls at the bottom to select a file.</p>
         </div>
       )}
     </div>
