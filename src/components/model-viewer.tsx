@@ -53,7 +53,7 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
     if (!mountRef.current) return;
 
     sceneRef.current = new THREE.Scene();
-    sceneRef.current.background = new THREE.Color(0xf0f0f0); // Updated background to match theme
+    sceneRef.current.background = new THREE.Color(0xffffff); // Updated background to match theme
 
     cameraRef.current = new THREE.PerspectiveCamera(
       75,
@@ -190,7 +190,6 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
              aria-label="Model placeholder">
           <UploadCloud className="w-16 h-16 mb-4 text-primary" strokeWidth={1.5}/>
           <p className="text-lg font-medium text-foreground">Upload an .OBJ or .FBX model</p>
-          <p className="text-sm text-foreground">Use controls at the bottom to select a file.</p>
         </div>
       )}
     </div>
