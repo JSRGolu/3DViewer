@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import ModelViewer from '@/components/model-viewer';
-import { Upload, Loader2, AlertCircle, FileJson, MousePointer2, Box } from 'lucide-react';
+import Header from '@/components/layout/header'; // Added Header import
+import { Upload, Loader2, AlertCircle, FileJson, MousePointer2 } from 'lucide-react'; // Removed Box import
 
 export default function HomePage() {
   const [modelData, setModelData] = useState<string | ArrayBuffer | null>(null);
@@ -88,6 +89,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col h-screen bg-background text-foreground overflow-hidden antialiased">
       <div className="flex-1 relative min-h-0">
+        <Header /> {/* Used Header component */}
         <ModelViewer
           modelData={modelData}
           fileName={fileName}
@@ -95,12 +97,7 @@ export default function HomePage() {
           onLoadError={onLoadError}
           className="rounded-lg shadow-inner"
         />
-         <div className="absolute top-4 left-4 p-3 bg-card/70 backdrop-blur-sm rounded-lg shadow-md">
-            <h1 className="text-xl font-semibold text-card-foreground flex items-center">
-              <Box className="mr-2 h-6 w-6 text-primary" />
-              3DViewer
-            </h1>
-        </div>
+        {/* Removed the inline header div that was here */}
       </div>
 
       <footer className="flex-shrink-0 p-4 border-t border-border bg-background shadow-top z-10">
