@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: '3DModelVision',
-  description: 'Upload and view 3D OBJ models with interactive camera controls.',
+  title: '3DViewer',
+  description: 'Upload and view 3D OBJ and FBX models with interactive camera controls.',
 };
 
 export default function RootLayout({

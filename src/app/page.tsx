@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import ModelViewer from '@/components/model-viewer';
-import { Upload, Loader2, AlertCircle, FileJson, MousePointer2 } from 'lucide-react';
+import { Upload, Loader2, AlertCircle, FileJson, MousePointer2, Box } from 'lucide-react';
 
 export default function HomePage() {
   const [modelData, setModelData] = useState<string | ArrayBuffer | null>(null);
@@ -97,8 +97,8 @@ export default function HomePage() {
         />
          <div className="absolute top-4 left-4 p-3 bg-card/70 backdrop-blur-sm rounded-lg shadow-md">
             <h1 className="text-xl font-semibold text-card-foreground flex items-center">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary"><path d="m12 2-7.071 7.071a1 1 0 0 0 0 1.414L12 17.536l7.071-7.051a1 1 0 0 0 0-1.414Z"/><path d="m5.004 9.025 6.979 6.978 6.978-6.978"/><path d="m12 22 7-7"/><path d="m5 15 7 7"/></svg>
-              3DModelVision
+              <Box className="mr-2 h-6 w-6 text-primary" />
+              3DViewer
             </h1>
         </div>
       </div>
