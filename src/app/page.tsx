@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -9,11 +9,11 @@ import ModelViewer from '@/components/model-viewer';
 import { Upload, Loader2, AlertCircle, FileJson, MousePointer2 } from 'lucide-react';
 
 export default function HomePage() {
-  const [modelData, setModelData] = useState<string | null>(null);
+  const [modelData, setModelData] = useState<string | ArrayBuffer | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = useCallback(async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -22,12 +22,13 @@ export default function HomePage() {
       return;
     }
 
-    if (!file.name.toLowerCase().endsWith('.obj')) {
-      setError("Invalid file type. Please upload an .OBJ file.");
+    const fileExtension = file.name.split('.').pop()?.toLowerCase();
+
+    if (fileExtension !== 'obj' && fileExtension !== 'fbx') {
+      setError("Invalid file type. Please upload an .OBJ or .FBX file.");
       setModelData(null);
       setFileName(null);
       setIsLoading(false);
-      // Reset file input value so the same file can be re-selected after an error
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -41,8 +42,7 @@ export default function HomePage() {
     try {
       const reader = new FileReader();
       reader.onload = (e) => {
-        const text = e.target?.result as string;
-        setModelData(text);
+        setModelData(e.target?.result as (string | ArrayBuffer));
         // setIsLoading(false); // onLoadComplete from ModelViewer will handle this
       };
       reader.onerror = () => {
@@ -51,7 +51,13 @@ export default function HomePage() {
         setModelData(null);
         setFileName(null);
       };
-      reader.readAsText(file);
+
+      if (fileExtension === 'obj') {
+        reader.readAsText(file);
+      } else if (fileExtension === 'fbx') {
+        reader.readAsArrayBuffer(file);
+      }
+      
     } catch (err) {
       setError("Error processing file.");
       setIsLoading(false);
@@ -66,15 +72,14 @@ export default function HomePage() {
 
   const onLoadComplete = useCallback(() => {
     setIsLoading(false);
-    setError(null); // Clear any previous error on successful load
+    setError(null); 
   }, []);
 
   const onLoadError = useCallback((errMsg: string) => {
     setIsLoading(false);
     setError(errMsg);
-    setModelData(null); // Clear model data on error
-    setFileName(null); // Clear filename on error
-    // Reset file input value so the same file can be re-selected after an error
+    setModelData(null); 
+    setFileName(null); 
     if (fileInputRef.current) {
         fileInputRef.current.value = "";
     }
@@ -82,9 +87,10 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col h-screen bg-background text-foreground overflow-hidden antialiased">
-      <div className="flex-1 relative min-h-0"> {/* Ensure flex-1 content can shrink */}
+      <div className="flex-1 relative min-h-0">
         <ModelViewer
           modelData={modelData}
+          fileName={fileName}
           onLoadComplete={onLoadComplete}
           onLoadError={onLoadError}
           className="rounded-lg shadow-inner"
@@ -101,9 +107,9 @@ export default function HomePage() {
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Input
-              id="objFile"
+              id="fileUpload"
               type="file"
-              accept=".obj"
+              accept=".obj,.fbx"
               onChange={handleFileChange}
               ref={fileInputRef}
               className="hidden"
@@ -111,7 +117,7 @@ export default function HomePage() {
             />
             <Button onClick={triggerFileInput} size="lg" variant="default" className="shadow-md hover:shadow-lg transition-shadow">
               <Upload className="mr-2 h-5 w-5" />
-              <span id="upload-button-label">Upload .OBJ Model</span>
+              <span id="upload-button-label">Upload .OBJ/.FBX</span>
             </Button>
              {fileName && !isLoading && !error && (
               <div className="flex items-center text-sm text-muted-foreground p-2 bg-muted/50 rounded-md">
@@ -121,7 +127,7 @@ export default function HomePage() {
             )}
           </div>
 
-          <div className="flex items-center justify-center min-h-[40px] sm:min-w-[200px] flex-grow sm:flex-grow-0"> {/* Fixed height for status area */}
+          <div className="flex items-center justify-center min-h-[40px] sm:min-w-[200px] flex-grow sm:flex-grow-0">
             {isLoading && (
               <div className="flex items-center text-primary animate-pulse">
                 <Loader2 className="h-6 w-6 mr-2 animate-spin" />
@@ -151,5 +157,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    

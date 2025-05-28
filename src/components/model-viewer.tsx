@@ -4,11 +4,13 @@
 import React, { useRef, useEffect, useCallback } from 'react';
 import * as THREE from 'three';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { UploadCloud } from 'lucide-react';
 
 interface ModelViewerProps {
-  modelData: string | null;
+  modelData: string | ArrayBuffer | null;
+  fileName: string | null;
   onLoadComplete: () => void;
   onLoadError: (error: string) => void;
   className?: string;
@@ -16,6 +18,7 @@ interface ModelViewerProps {
 
 const ModelViewer: React.FC<ModelViewerProps> = ({
   modelData,
+  fileName,
   onLoadComplete,
   onLoadError,
   className,
@@ -48,9 +51,8 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
   useEffect(() => {
     if (!mountRef.current) return;
 
-    // Initialize scene, camera, renderer
     sceneRef.current = new THREE.Scene();
-    sceneRef.current.background = new THREE.Color(0x262A33); // Match CSS background
+    sceneRef.current.background = new THREE.Color(0x262A33);
 
     cameraRef.current = new THREE.PerspectiveCamera(
       75,
@@ -65,25 +67,22 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
     rendererRef.current.setPixelRatio(window.devicePixelRatio);
     mountRef.current.appendChild(rendererRef.current.domElement);
 
-    // Lights
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.5); // Softer ambient light
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
     sceneRef.current.add(ambientLight);
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 2); // Stronger directional light
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 2);
     directionalLight.position.set(5, 5, 5).normalize();
     sceneRef.current.add(directionalLight);
     const directionalLight2 = new THREE.DirectionalLight(0xffffff, 1);
     directionalLight2.position.set(-5, -5, -5).normalize();
     sceneRef.current.add(directionalLight2);
 
-
-    // Controls
     controlsRef.current = new OrbitControls(cameraRef.current, rendererRef.current.domElement);
     controlsRef.current.enableDamping = true;
     controlsRef.current.dampingFactor = 0.05;
     controlsRef.current.screenSpacePanning = true;
-    controlsRef.current.minDistance = 0.1; // Allow closer zoom
+    controlsRef.current.minDistance = 0.01; // Adjusted for closer zoom
     controlsRef.current.maxDistance = 500;
-    controlsRef.current.maxPolarAngle = Math.PI; // Allow full vertical rotation
+    controlsRef.current.maxPolarAngle = Math.PI;
 
     const animate = () => {
       animationFrameIdRef.current = requestAnimationFrame(animate);
@@ -110,7 +109,7 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
       if (controlsRef.current) controlsRef.current.dispose();
       if (rendererRef.current) {
         rendererRef.current.dispose();
-        if (rendererRef.current.domElement.parentNode === mountRef.current) {
+        if (mountRef.current && rendererRef.current.domElement.parentNode === mountRef.current) {
            mountRef.current?.removeChild(rendererRef.current.domElement);
         }
       }
@@ -121,19 +120,38 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
   }, [cleanupScene]);
 
   useEffect(() => {
-    if (!modelData || !sceneRef.current || !cameraRef.current) {
-      cleanupScene(); // Ensure previous model is cleared if modelData becomes null
+    if (!modelData || !sceneRef.current || !cameraRef.current || !fileName) {
+      cleanupScene();
       return;
     }
 
     try {
-      cleanupScene(); // Clean up any existing model before loading a new one
+      cleanupScene(); 
       
-      const loader = new OBJLoader();
-      const object = loader.parse(modelData);
+      let object: THREE.Group;
+      const fileExtension = fileName.split('.').pop()?.toLowerCase();
+
+      if (fileExtension === 'obj') {
+        if (typeof modelData !== 'string') {
+            onLoadError("Invalid data type for OBJ model.");
+            return;
+        }
+        const objLoader = new OBJLoader();
+        object = objLoader.parse(modelData);
+      } else if (fileExtension === 'fbx') {
+        if (!(modelData instanceof ArrayBuffer)) {
+            onLoadError("Invalid data type for FBX model.");
+            return;
+        }
+        const fbxLoader = new FBXLoader();
+        object = fbxLoader.parse(modelData);
+      } else {
+        onLoadError(`Unsupported file type: .${fileExtension}`);
+        return;
+      }
+      
       modelRef.current = object;
 
-      // Center and frame the model
       const box = new THREE.Box3().setFromObject(object);
       const center = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
@@ -145,7 +163,7 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
       const maxDim = Math.max(size.x, size.y, size.z);
       const fov = cameraRef.current.fov * (Math.PI / 180);
       let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2));
-      cameraZ *= 1.5; // Add some padding
+      cameraZ *= 1.5; 
 
       cameraRef.current.position.set(center.x, center.y, center.z + cameraZ);
       cameraRef.current.lookAt(center);
@@ -158,11 +176,11 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
       sceneRef.current.add(object);
       onLoadComplete();
     } catch (e: any) {
-      console.error("Error loading/parsing OBJ model:", e);
-      onLoadError(e.message || "Failed to parse or display OBJ model. Ensure it's a valid .obj file.");
+      console.error("Error loading/parsing model:", e);
+      onLoadError(e.message || `Failed to parse or display .${fileName.split('.').pop()} model. Ensure it's a valid file.`);
       cleanupScene();
     }
-  }, [modelData, onLoadComplete, onLoadError, cleanupScene]);
+  }, [modelData, fileName, onLoadComplete, onLoadError, cleanupScene]);
 
   return (
     <div ref={mountRef} className={`w-full h-full ${className || ''} relative`}>
@@ -170,7 +188,7 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
         <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground bg-background/50 backdrop-blur-sm rounded-lg"
              aria-label="Model placeholder">
           <UploadCloud className="w-16 h-16 mb-4 text-primary" strokeWidth={1.5}/>
-          <p className="text-lg font-medium">Upload an .OBJ model to visualize</p>
+          <p className="text-lg font-medium">Upload an .OBJ or .FBX model</p>
           <p className="text-sm">Use controls at the bottom to select a file.</p>
         </div>
       )}
