@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useCallback } from 'react';
@@ -5,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import ModelViewer from '@/components/model-viewer';
-import { Upload, Loader2, AlertCircle, FileJson } from 'lucide-react';
+import { Upload, Loader2, AlertCircle, FileJson, MousePointer2 } from 'lucide-react';
 
 export default function HomePage() {
   const [modelData, setModelData] = useState<string | null>(null);
@@ -97,7 +98,7 @@ export default function HomePage() {
       </div>
 
       <footer className="flex-shrink-0 p-4 border-t border-border bg-background shadow-top z-10">
-        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Input
               id="objFile"
@@ -120,7 +121,7 @@ export default function HomePage() {
             )}
           </div>
 
-          <div className="flex items-center justify-center min-h-[40px] min-w-[200px]"> {/* Fixed height for status area */}
+          <div className="flex items-center justify-center min-h-[40px] sm:min-w-[200px] flex-grow sm:flex-grow-0"> {/* Fixed height for status area */}
             {isLoading && (
               <div className="flex items-center text-primary animate-pulse">
                 <Loader2 className="h-6 w-6 mr-2 animate-spin" />
@@ -135,8 +136,20 @@ export default function HomePage() {
               </Alert>
             )}
           </div>
+          
+          <div className="text-xs text-muted-foreground flex items-center gap-2 p-2 bg-muted/30 rounded-md shadow-sm">
+            <MousePointer2 className="h-4 w-4 text-primary shrink-0" />
+            <div>
+              <strong>Orbit:</strong> LMB Drag &nbsp;&nbsp;
+              <strong>Zoom:</strong> Scroll &nbsp;&nbsp;
+              <strong>Pan:</strong> RMB Drag
+            </div>
+          </div>
+
         </div>
       </footer>
     </div>
   );
 }
+
+    
