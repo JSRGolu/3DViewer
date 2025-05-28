@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useRef, useEffect, useCallback } from 'react';
@@ -80,7 +81,7 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
     controlsRef.current.enableDamping = true;
     controlsRef.current.dampingFactor = 0.05;
     controlsRef.current.screenSpacePanning = true;
-    controlsRef.current.minDistance = 0.5;
+    controlsRef.current.minDistance = 0.1; // Allow closer zoom
     controlsRef.current.maxDistance = 500;
     controlsRef.current.maxPolarAngle = Math.PI; // Allow full vertical rotation
 
